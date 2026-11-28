@@ -1,0 +1,17 @@
+[sources.docker_logs]
+type = "docker_logs"
+include_containers = ["gateway", "security", "uploader", "minio"]
+
+[transforms.parse_logs]
+type = "remap"
+inputs = ["docker_logs"]
+source = '''
+  . = parse_json!(.message)
+'''
+
+[sinks.elasticsearch]
+type = "elasticsearch"
+inputs = ["parse_logs"]
+endpoints = ["http://elasticsearch:9200"]
+mode = "bulk"
+bulk.index = "logs-%Y.%m.%d"
